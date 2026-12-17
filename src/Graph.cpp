@@ -1,5 +1,6 @@
 #include "Graph.hpp"
 
+#include "Queue.hpp"
 
 namespace browser {
 
@@ -78,6 +79,73 @@ bool Graph::addLink(const std::string& from, const std::string& to) {
 int Graph::incomingLinks(const std::string& url) const {
     int index = indexOf(url);
     return index < 0 ? 0 : vertices_[index].inDegree;
+}
+
+int Graph::crawlBfs(const std::string& startUrl, int maxDepth, std::ostream& out) const {
+    int start = indexOf(startUrl);
+    if (start < 0 || maxDepth < 0 || pageCount_ == 0) return 0;
+
+    bool* visited = new bool[pageCount_];
+    int* depth = new int[pageCount_];
+    for (int i = 0; i < pageCount_; ++i) {
+        visited[i] = false;
+        depth[i] = 0;
+    }
+
+    Queue<int> queue;
+    visited[start] = true;
+    depth[start] = 0;
+    queue.push(start);
+    int seen = 0;
+
+    while (!queue.empty()) {
+        int current = 0;
+        queue.pop(current);
+        out << "  depth " << depth[current] << ": " << vertices_[current].url << '\n';
+        ++seen;
+
+        if (depth[current] >= maxDepth) continue;
+        for (Edge* edge = vertices_[current].edges; edge != nullptr; edge = edge->next) {
+            if (visited[edge->to]) continue;
+            visited[edge->to] = true;
+            depth[edge->to] = depth[current] + 1;
+            queue.push(edge->to);
+        }
+    }
+
+    delete[] visited;
+    delete[] depth;
+    return seen;
+}
+
+void Graph::printByIncoming(std::ostream& out) const {
+    if (pageCount_ == 0) {
+        out << "  (no pages)\n";
+        return;
+    }
+
+    int* order = new int[pageCount_];
+    for (int i = 0; i < pageCount_; ++i) order[i] = i;
+
+    for (int i = 0; i < pageCount_ - 1; ++i) {
+        int best = i;
+        for (int j = i + 1; j < pageCount_; ++j) {
+            int left = vertices_[order[j]].inDegree;
+            int right = vertices_[order[best]].inDegree;
+            if (left > right || (left == right && vertices_[order[j]].url < vertices_[order[best]].url)) {
+                best = j;
+            }
+        }
+        int temp = order[i];
+        order[i] = order[best];
+        order[best] = temp;
+    }
+
+    for (int i = 0; i < pageCount_; ++i) {
+        int v = order[i];
+        out << "  " << vertices_[v].url << "  incoming: " << vertices_[v].inDegree << '\n';
+    }
+    delete[] order;
 }
 
 std::string* Graph::listPages(int& countOut) const {
