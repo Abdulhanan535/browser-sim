@@ -8,6 +8,18 @@ Group members:
   Haroon        - navigation stacks, circular tab list, session wiring
   Rabia         - menu CLI, file persistence, dataset generator
 
+Files by member:
+  Abdulhanan: include/MinHeap.hpp, include/LfuCache.hpp, src/LfuCache.cpp
+  Aitzaz:     include/HashTable.hpp, include/AVLTree.hpp, src/AVLTree.cpp,
+              include/HistoryStore.hpp, src/HistoryStore.cpp
+  Abdullah:   include/Queue.hpp, include/Graph.hpp, src/Graph.cpp
+  Haroon:     include/Stack.hpp, include/CircularList.hpp,
+              include/BrowserSession.hpp, src/BrowserSession.cpp
+  Rabia:      include/FileStore.hpp, src/FileStore.cpp, include/Cli.hpp,
+              src/Cli.cpp, src/main.cpp, data/generate.cpp, data/dataset.txt,
+              README.txt
+  Repo setup: AGENTS.md, .gitignore (Abdulhanan)
+
 Compile and run:
   g++ -std=c++17 -Wall -Wextra -Iinclude src/*.cpp -o build/browser
   ./build/browser [cache-capacity]
