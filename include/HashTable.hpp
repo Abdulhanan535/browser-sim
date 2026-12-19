@@ -165,6 +165,14 @@ bool HashTable<Value>::remove(const std::string& key) {
 
 template <typename Value>
 void HashTable<Value>::destroy() {
+    clear();
+    delete[] buckets_;
+    buckets_ = nullptr;
+    bucketCount_ = 0;
+}
+
+template <typename Value>
+void HashTable<Value>::clear() {
     for (int b = 0; b < bucketCount_; ++b) {
         Node* node = buckets_[b];
         while (node != nullptr) {
@@ -175,11 +183,6 @@ void HashTable<Value>::destroy() {
         buckets_[b] = nullptr;
     }
     count_ = 0;
-}
-
-template <typename Value>
-void HashTable<Value>::clear() {
-    destroy();
 }
 
 }  // namespace browser
