@@ -59,6 +59,10 @@ std::string promptLine(const std::string& label) {
     return trim(line);
 }
 
+void clearScreen() {
+    std::cout << "\033[2J\033[H" << std::flush;
+}
+
 void printPageResult(const std::string& page, bool cacheHit) {
     std::cout << (cacheHit ? "[cache hit]  served from the LFU cache: "
                            : "[cache miss] loaded and stored in the cache: ")
@@ -110,6 +114,8 @@ void Cli::printMenu() const {
               << " HELP\n"
               << " 20  Guided demo (explains every step)\n"
               << " 21  How this program works\n"
+              << " CLEAR\n"
+              << " 22  Clear the screen (or type clear)\n"
               << "  0  Save and exit\n";
 }
 
@@ -326,6 +332,7 @@ int Cli::loadDataset(const std::string& path, std::ostream& out) {
 }
 
 void Cli::run() {
+    clearScreen();
     std::cout << "CS 216L P18 - Browser History and Cache Simulator\n"
               << "Open pages, go back and forward, manage tabs, search history,\n"
               << "crawl page links and watch the LFU cache work.\n"
@@ -341,6 +348,11 @@ void Cli::run() {
         std::cout << "> ";
         std::string line;
         if (!std::getline(std::cin, line)) break;
+
+        if (trim(line) == "clear" || trim(line) == "cls") {
+            clearScreen();
+            continue;
+        }
 
         long long choice = -1;
         if (!parseLongLong(line, choice)) {
@@ -448,6 +460,9 @@ void Cli::run() {
                 break;
             case 21:
                 printGuide(std::cout);
+                break;
+            case 22:
+                clearScreen();
                 break;
             default:
                 std::cout << "Unknown option " << choice << ".\n";
