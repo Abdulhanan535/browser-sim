@@ -60,7 +60,9 @@ std::string promptLine(const std::string& label) {
 }
 
 void printPageResult(const std::string& page, bool cacheHit) {
-    std::cout << (cacheHit ? "[cache hit] " : "[cache miss] ") << page << '\n';
+    std::cout << (cacheHit ? "[cache hit]  served from the LFU cache: "
+                           : "[cache miss] loaded and stored in the cache: ")
+              << page << '\n';
 }
 
 }  // namespace
@@ -70,28 +72,118 @@ Cli::Cli(int cacheCapacity, const std::string& statePath)
 
 Cli::~Cli() {}
 
+void Cli::printStatus(std::ostream& out) const {
+    out << "\n-- current tab: " << session_.activeUrl()
+        << "  |  tabs: " << session_.tabCount()
+        << "  |  history: " << session_.history().size() << " visits"
+        << "  |  cache: " << session_.cache().size() << '/' << session_.cache().capacity()
+        << "  |  graph: " << session_.graph().pageCount() << " pages\n";
+}
+
 void Cli::printMenu() const {
     std::cout << "\n===== Browser History and Cache Simulator (P18) =====\n"
-              << " 1  Open URL in current tab\n"
-              << " 2  Back\n"
-              << " 3  Forward\n"
-              << " 4  New tab\n"
-              << " 5  Next tab\n"
-              << " 6  Previous tab\n"
-              << " 7  Close current tab\n"
-              << " 8  List tabs\n"
-              << " 9  Search history by URL\n"
-              << "10  Show full history\n"
-              << "11  Delete history in time range\n"
-              << "12  Add link between pages\n"
-              << "13  Crawl from page (BFS depth K)\n"
-              << "14  Rank pages by incoming links\n"
-              << "15  Show cache and stats\n"
-              << "16  Clear cache\n"
-              << "17  Load dataset file\n"
-              << "18  Save state\n"
-              << "19  Load state\n"
-              << " 0  Exit\n";
+              << " NAVIGATION\n"
+              << "  1  Open a page in this tab\n"
+              << "  2  Go back one page\n"
+              << "  3  Go forward one page\n"
+              << " TABS (circular list)\n"
+              << "  4  Open a new tab\n"
+              << "  5  Switch to the next tab\n"
+              << "  6  Switch to the previous tab\n"
+              << "  7  Close this tab\n"
+              << "  8  Show all tabs\n"
+              << " HISTORY (AVL tree + hash table)\n"
+              << "  9  Find when a page was last visited\n"
+              << " 10  Show every visit in time order\n"
+              << " 11  Delete visits between two times\n"
+              << " LINKS (directed graph)\n"
+              << " 12  Record a link from one page to another\n"
+              << " 13  Crawl links from a page, up to depth K\n"
+              << " 14  Rank pages by incoming links\n"
+              << " CACHE (LFU + min-heap)\n"
+              << " 15  Show cached pages and hit/miss stats\n"
+              << " 16  Empty the cache\n"
+              << " DATA\n"
+              << " 17  Load the 1,500 record test dataset\n"
+              << " 18  Save session to data/state.txt\n"
+              << " 19  Load session from data/state.txt\n"
+              << " HELP\n"
+              << " 20  Guided demo (explains every step)\n"
+              << " 21  How this program works\n"
+              << "  0  Save and exit\n";
+}
+
+void Cli::printGuide(std::ostream& out) const {
+    out << "\nHow this program works\n"
+        << "  Opening a page does three things: it records the visit in an AVL\n"
+        << "  tree ordered by visit time, stores the page body in an LFU cache\n"
+        << "  of fixed size, and adds the page to the link graph.\n"
+        << "  Back and forward are two stacks. Opening a page after going back\n"
+        << "  clears the forward stack, like a real browser.\n"
+        << "  Tabs are a circular doubly linked list, so next and previous wrap\n"
+        << "  around from the last tab to the first one.\n"
+        << "  Option 9 looks a URL up in the hash table, option 10 walks the AVL\n"
+        << "  tree, and option 11 deletes visits in a time range. Use the times\n"
+        << "  printed by option 10 as the range values.\n"
+        << "  Option 12 adds graph edges. Option 13 runs BFS from a page up to\n"
+        << "  depth K. Option 14 sorts pages by how many pages link to them.\n"
+        << "  Option 17 loads 1,500 generated records from data/dataset.txt.\n"
+        << "  State is saved on exit and loaded automatically on the next run.\n";
+}
+
+void Cli::runGuidedDemo() {
+    std::cout << "\n--- GUIDED DEMO: follow the comments ---\n";
+    std::string page;
+    bool hit = false;
+
+    std::cout << "\n1) Open three pages. Every open records a visit and caches the page.\n";
+    session_.openUrl("https://demo.example.com/home", page, hit);
+    printPageResult(page, hit);
+    session_.openUrl("https://demo.example.com/docs", page, hit);
+    printPageResult(page, hit);
+    session_.openUrl("https://demo.example.com/about", page, hit);
+    printPageResult(page, hit);
+
+    std::cout << "\n2) Go back twice. The pages you leave go onto the forward stack.\n";
+    session_.back(page, hit);
+    printPageResult(page, hit);
+    session_.back(page, hit);
+    printPageResult(page, hit);
+
+    std::cout << "\n3) Open a new page now. This clears the forward stack.\n";
+    session_.openUrl("https://demo.example.com/blog", page, hit);
+    printPageResult(page, hit);
+    if (!session_.forward(page, hit)) std::cout << "Forward is empty, as expected.\n";
+
+    std::cout << "\n4) Open a second tab. Tabs are a circular list.\n";
+    session_.newTab("https://demo.example.com/news", page, hit);
+    printPageResult(page, hit);
+    listTabs(std::cout);
+    session_.nextTab();
+    std::cout << "Next tab wraps to: " << session_.activeUrl() << '\n';
+
+    std::cout << "\n5) Link the pages, then crawl the graph with BFS.\n";
+    session_.graph().addPage("https://demo.example.com/home");
+    session_.graph().addPage("https://demo.example.com/docs");
+    session_.graph().addPage("https://demo.example.com/about");
+    session_.graph().addLink("https://demo.example.com/home", "https://demo.example.com/docs");
+    session_.graph().addLink("https://demo.example.com/docs", "https://demo.example.com/about");
+    session_.graph().addLink("https://demo.example.com/about", "https://demo.example.com/home");
+    session_.graph().crawlBfs("https://demo.example.com/home", 2, std::cout);
+    std::cout << "Ranking by incoming links:\n";
+    session_.graph().printByIncoming(std::cout);
+
+    std::cout << "\n6) The cache keeps the most frequently used pages.\n";
+    showCache(std::cout);
+
+    std::cout << "\n7) Look up the last visit of a page through the hash table.\n";
+    long long time = 0;
+    if (session_.history().searchByUrl("https://demo.example.com/docs", time)) {
+        std::cout << "https://demo.example.com/docs was last visited at " << time << '\n';
+    }
+
+    std::cout << "\n--- DEMO END ---\n"
+              << "Try option 17 to load the big dataset, then options 9 to 15.\n";
 }
 
 void Cli::listTabs(std::ostream& out) const {
@@ -116,7 +208,9 @@ void Cli::showHistory(std::ostream& out) const {
         delete[] visits;
         return;
     }
-    out << "History (" << count << " visits, tree height " << session_.history().height() << "):\n";
+    out << "History (" << count << " visits, tree height " << session_.history().height()
+        << "):\n"
+        << "  visit time   URL (use these times in option 11 to delete a range)\n";
     for (int i = 0; i < count; ++i) {
         out << "  " << visits[i].time << "  " << visits[i].url << '\n';
     }
@@ -129,7 +223,8 @@ void Cli::showCache(std::ostream& out) const {
     out << "Cache " << session_.cache().size() << '/' << session_.cache().capacity()
         << "  hits " << session_.cache().hits()
         << "  misses " << session_.cache().misses()
-        << "  evictions " << session_.cache().evictions() << '\n';
+        << "  evictions " << session_.cache().evictions()
+        << "  (least used page is evicted first)\n";
     for (int i = 0; i < count; ++i) {
         out << "  " << entries[i].url << "  freq " << entries[i].frequency
             << "  lastUsed " << entries[i].lastUsed << "  [" << entries[i].content << "]\n";
@@ -139,7 +234,7 @@ void Cli::showCache(std::ostream& out) const {
 }
 
 void Cli::handleOpen(std::ostream& out) {
-    std::string url = promptLine("URL: ");
+    std::string url = promptLine("URL to open (example: https://example.com/page1): ");
     if (!validUrlToken(url)) {
         out << "Invalid URL, expected a non empty value without spaces.\n";
         return;
@@ -152,8 +247,8 @@ void Cli::handleOpen(std::ostream& out) {
 }
 
 void Cli::handleRangeDelete(std::ostream& out) {
-    std::string fromText = promptLine("From visit time: ");
-    std::string toText = promptLine("To visit time: ");
+    std::string fromText = promptLine("Start visit time (printed by option 10): ");
+    std::string toText = promptLine("End visit time: ");
     long long from = 0;
     long long to = 0;
     if (!parseLongLong(fromText, from) || !parseLongLong(toText, to)) {
@@ -165,8 +260,8 @@ void Cli::handleRangeDelete(std::ostream& out) {
 }
 
 void Cli::handleAddLink(std::ostream& out) {
-    std::string from = promptLine("From page: ");
-    std::string to = promptLine("To page: ");
+    std::string from = promptLine("Page that contains the link: ");
+    std::string to = promptLine("Page it links to: ");
     if (!validUrlToken(from) || !validUrlToken(to)) {
         out << "Invalid page URL.\n";
         return;
@@ -178,8 +273,8 @@ void Cli::handleAddLink(std::ostream& out) {
 }
 
 void Cli::handleCrawl(std::ostream& out) {
-    std::string start = promptLine("Start page: ");
-    std::string depthText = promptLine("Max depth K: ");
+    std::string start = promptLine("Page to start crawling from: ");
+    std::string depthText = promptLine("How many links deep? K = ");
     long long depth = 0;
     if (!validUrlToken(start) || !parseLongLong(depthText, depth) || depth < 0 || depth > 50) {
         out << "Invalid crawl input.\n";
@@ -226,18 +321,22 @@ int Cli::loadDataset(const std::string& path, std::ostream& out) {
     }
     out << "Dataset loaded: " << records << " records, history " << session_.history().size()
         << ", pages " << session_.graph().pageCount() << ", links " << session_.graph().linkCount()
-        << '\n';
+        << "\nTry options 9-14 on this data, or 10 to see the visits.\n";
     return records;
 }
 
 void Cli::run() {
-    std::cout << "CS 216L P18 - Browser History and Cache Simulator\n";
+    std::cout << "CS 216L P18 - Browser History and Cache Simulator\n"
+              << "Open pages, go back and forward, manage tabs, search history,\n"
+              << "crawl page links and watch the LFU cache work.\n"
+              << "New here? Choose 20 for a guided demo, or 21 for an explanation.\n";
     if (store_.load(session_)) {
         std::cout << "Loaded previous state from " << store_.path() << '\n';
     }
 
     bool running = true;
     while (running) {
+        printStatus(std::cout);
         printMenu();
         std::cout << "> ";
         std::string line;
@@ -267,7 +366,7 @@ void Cli::run() {
                 else std::cout << "No newer page.\n";
                 break;
             case 4: {
-                std::string url = promptLine("URL (blank for about:blank): ");
+                std::string url = promptLine("URL for the new tab (Enter = blank tab): ");
                 if (!url.empty() && !validUrlToken(url)) {
                     std::cout << "Invalid URL.\n";
                     break;
@@ -297,7 +396,7 @@ void Cli::run() {
                 listTabs(std::cout);
                 break;
             case 9: {
-                std::string url = promptLine("URL to search: ");
+                std::string url = promptLine("URL to look up in history: ");
                 long long time = 0;
                 if (session_.history().searchByUrl(url, time)) {
                     std::cout << "Found latest visit at time " << time << '\n';
@@ -331,7 +430,7 @@ void Cli::run() {
                 std::cout << "Cache cleared.\n";
                 break;
             case 17: {
-                std::string path = promptLine("Dataset path [data/dataset.txt]: ");
+                std::string path = promptLine("Dataset file (Enter = data/dataset.txt): ");
                 if (path.empty()) path = "data/dataset.txt";
                 loadDataset(path, std::cout);
                 break;
@@ -343,6 +442,12 @@ void Cli::run() {
             case 19:
                 if (store_.load(session_)) std::cout << "State loaded from " << store_.path() << '\n';
                 else std::cout << "Could not load state.\n";
+                break;
+            case 20:
+                runGuidedDemo();
+                break;
+            case 21:
+                printGuide(std::cout);
                 break;
             default:
                 std::cout << "Unknown option " << choice << ".\n";

@@ -20,6 +20,9 @@ public:
 
 private:
     void printMenu() const;
+    void printStatus(std::ostream& out) const;
+    void printGuide(std::ostream& out) const;
+    void runGuidedDemo();
     void listTabs(std::ostream& out) const;
     void showHistory(std::ostream& out) const;
     void showCache(std::ostream& out) const;
