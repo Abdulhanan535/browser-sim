@@ -13,6 +13,10 @@ Simulator. C++17, compiled with g++ on the lab PCs.
 | Session (stacks + tabs)   | include/Stack.hpp, include/CircularList.hpp, include/BrowserSession.hpp, src/BrowserSession.cpp | Haroon | @haroon-forge         |
 | CLI, files, dataset       | include/FileStore.hpp, src/FileStore.cpp, include/Cli.hpp, src/Cli.cpp, src/main.cpp, data/generate.cpp, data/dataset.txt, README.txt | Rabia | @rabiabushra751-rb |
 
+## Tasks
+- Abdulhanan: optional GUI frontend in gui/ (separate from the graded console
+  build; backend stays as is)
+
 ## Build
     g++ -std=c++17 -Wall -Wextra -Iinclude src/*.cpp -o build/browser
 
