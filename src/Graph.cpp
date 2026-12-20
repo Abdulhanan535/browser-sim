@@ -2,6 +2,8 @@
 
 #include "Queue.hpp"
 
+using namespace std;
+
 namespace browser {
 
 Graph::Graph()
@@ -37,17 +39,17 @@ void Graph::growVertices() {
     vertexCapacity_ = newCapacity;
 }
 
-int Graph::indexOf(const std::string& url) const {
+int Graph::indexOf(const string& url) const {
     int index = -1;
     if (!index_.find(url, index)) return -1;
     return index;
 }
 
-bool Graph::hasPage(const std::string& url) const {
+bool Graph::hasPage(const string& url) const {
     return index_.contains(url);
 }
 
-bool Graph::addPage(const std::string& url) {
+bool Graph::addPage(const string& url) {
     if (url.empty() || index_.contains(url)) return false;
     if (pageCount_ == vertexCapacity_) growVertices();
 
@@ -60,7 +62,7 @@ bool Graph::addPage(const std::string& url) {
     return true;
 }
 
-bool Graph::addLink(const std::string& from, const std::string& to) {
+bool Graph::addLink(const string& from, const string& to) {
     int fromIndex = indexOf(from);
     int toIndex = indexOf(to);
     if (fromIndex < 0 || toIndex < 0) return false;
@@ -76,12 +78,12 @@ bool Graph::addLink(const std::string& from, const std::string& to) {
     return true;
 }
 
-int Graph::incomingLinks(const std::string& url) const {
+int Graph::incomingLinks(const string& url) const {
     int index = indexOf(url);
     return index < 0 ? 0 : vertices_[index].inDegree;
 }
 
-int Graph::crawlBfs(const std::string& startUrl, int maxDepth, std::ostream& out) const {
+int Graph::crawlBfs(const string& startUrl, int maxDepth, ostream& out) const {
     int start = indexOf(startUrl);
     if (start < 0 || maxDepth < 0 || pageCount_ == 0) return 0;
 
@@ -118,7 +120,7 @@ int Graph::crawlBfs(const std::string& startUrl, int maxDepth, std::ostream& out
     return seen;
 }
 
-void Graph::printByIncoming(std::ostream& out) const {
+void Graph::printByIncoming(ostream& out) const {
     if (pageCount_ == 0) {
         out << "  (no pages)\n";
         return;
@@ -148,10 +150,10 @@ void Graph::printByIncoming(std::ostream& out) const {
     delete[] order;
 }
 
-std::string* Graph::listPages(int& countOut) const {
+string* Graph::listPages(int& countOut) const {
     countOut = pageCount_;
     if (countOut == 0) return nullptr;
-    std::string* out = new std::string[countOut];
+    string* out = new string[countOut];
     for (int i = 0; i < countOut; ++i) out[i] = vertices_[i].url;
     return out;
 }

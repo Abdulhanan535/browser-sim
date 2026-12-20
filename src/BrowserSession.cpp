@@ -1,5 +1,7 @@
 #include "BrowserSession.hpp"
 
+using namespace std;
+
 namespace browser {
 
 BrowserSession::BrowserSession(int cacheCapacity)
@@ -9,12 +11,12 @@ BrowserSession::BrowserSession(int cacheCapacity)
 
 BrowserSession::~BrowserSession() {}
 
-std::string BrowserSession::renderPage(const std::string& url) const {
+string BrowserSession::renderPage(const string& url) const {
     return "page body of " + url;
 }
 
-std::string BrowserSession::loadPage(const std::string& url, bool& cacheHit) {
-    std::string content;
+string BrowserSession::loadPage(const string& url, bool& cacheHit) {
+    string content;
     cacheHit = cache_.get(url, content);
     if (!cacheHit) {
         content = renderPage(url);
@@ -25,10 +27,10 @@ std::string BrowserSession::loadPage(const std::string& url, bool& cacheHit) {
     return content;
 }
 
-bool BrowserSession::openUrl(const std::string& url, std::string& page, bool& cacheHit) {
+bool BrowserSession::openUrl(const string& url, string& page, bool& cacheHit) {
     if (url.empty()) return false;
 
-    std::string current = tabs_.current();
+    string current = tabs_.current();
     if (current != "about:blank") backStack_.push(current);
     forwardStack_.clear();
 
@@ -37,30 +39,30 @@ bool BrowserSession::openUrl(const std::string& url, std::string& page, bool& ca
     return true;
 }
 
-bool BrowserSession::back(std::string& page, bool& cacheHit) {
+bool BrowserSession::back(string& page, bool& cacheHit) {
     if (backStack_.empty()) return false;
 
     forwardStack_.push(tabs_.current());
-    std::string url;
+    string url;
     backStack_.pop(url);
     tabs_.current() = url;
     page = loadPage(url, cacheHit);
     return true;
 }
 
-bool BrowserSession::forward(std::string& page, bool& cacheHit) {
+bool BrowserSession::forward(string& page, bool& cacheHit) {
     if (forwardStack_.empty()) return false;
 
     backStack_.push(tabs_.current());
-    std::string url;
+    string url;
     forwardStack_.pop(url);
     tabs_.current() = url;
     page = loadPage(url, cacheHit);
     return true;
 }
 
-bool BrowserSession::newTab(const std::string& url, std::string& page, bool& cacheHit) {
-    std::string target = url.empty() ? "about:blank" : url;
+bool BrowserSession::newTab(const string& url, string& page, bool& cacheHit) {
+    string target = url.empty() ? "about:blank" : url;
     tabs_.append(target);
     cacheHit = false;
     page.clear();
@@ -81,7 +83,7 @@ bool BrowserSession::previousTab() {
     return tabs_.previous();
 }
 
-std::string BrowserSession::activeUrl() const {
+string BrowserSession::activeUrl() const {
     if (tabs_.empty()) return "";
     return tabs_.current();
 }

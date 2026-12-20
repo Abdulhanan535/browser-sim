@@ -4,12 +4,14 @@
 
 #include "BrowserSession.hpp"
 
+using namespace std;
+
 namespace browser {
 
 // Saves and loads the whole session in a small text format.
 class FileStore {
 public:
-    explicit FileStore(const std::string& path);
+    explicit FileStore(const string& path);
     ~FileStore();
 
     FileStore(const FileStore&) = delete;
@@ -18,10 +20,10 @@ public:
     bool save(const BrowserSession& session) const;
     bool load(BrowserSession& session) const;
 
-    const std::string& path() const { return path_; }
+    const string& path() const { return path_; }
 
 private:
-    std::string path_;
+    string path_;
 };
 
 }  // namespace browser

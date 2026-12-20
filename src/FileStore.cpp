@@ -3,11 +3,13 @@
 #include <fstream>
 #include <iostream>
 
+using namespace std;
+
 namespace browser {
 
 namespace {
 
-std::string trimLeft(const std::string& text) {
+string trimLeft(const string& text) {
     int start = 0;
     while (start < (int)text.size() && (text[start] == ' ' || text[start] == '\t')) ++start;
     return text.substr(start);
@@ -15,12 +17,12 @@ std::string trimLeft(const std::string& text) {
 
 }  // namespace
 
-FileStore::FileStore(const std::string& path) : path_(path) {}
+FileStore::FileStore(const string& path) : path_(path) {}
 
 FileStore::~FileStore() {}
 
 bool FileStore::save(const BrowserSession& session) const {
-    std::ofstream out(path_.c_str());
+    ofstream out(path_.c_str());
     if (!out.is_open()) return false;
 
     out << "BROWSER_STATE 1\n";
@@ -28,7 +30,7 @@ bool FileStore::save(const BrowserSession& session) const {
     int tabCount = session.tabs().size();
     out << "TABS " << tabCount << ' ' << session.tabs().cursorIndex() << '\n';
     if (tabCount > 0) {
-        std::string* tabs = new std::string[tabCount];
+        string* tabs = new string[tabCount];
         session.tabs().fillArray(tabs, tabCount);
         for (int i = 0; i < tabCount; ++i) out << "TAB " << tabs[i] << '\n';
         delete[] tabs;
@@ -63,7 +65,7 @@ bool FileStore::save(const BrowserSession& session) const {
 
     int pageCount = 0;
     int linkCount = 0;
-    std::string* pages = session.graph().listPages(pageCount);
+    string* pages = session.graph().listPages(pageCount);
     Graph::EdgeRecord* links = session.graph().listLinks(linkCount);
     out << "GRAPH " << pageCount << ' ' << linkCount << '\n';
     for (int i = 0; i < pageCount; ++i) out << "NODE " << pages[i] << '\n';
@@ -76,10 +78,10 @@ bool FileStore::save(const BrowserSession& session) const {
 }
 
 bool FileStore::load(BrowserSession& session) const {
-    std::ifstream in(path_.c_str());
+    ifstream in(path_.c_str());
     if (!in.is_open()) return false;
 
-    std::string token;
+    string token;
     int version = 0;
     if (!(in >> token >> version)) return false;
     if (token != "BROWSER_STATE" || version != 1) return false;
@@ -89,7 +91,7 @@ bool FileStore::load(BrowserSession& session) const {
     if (!(in >> token >> tabCount >> activeIndex) || token != "TABS") return false;
     session.tabs().clear();
     for (int i = 0; i < tabCount; ++i) {
-        std::string url;
+        string url;
         if (!(in >> token >> url) || token != "TAB") return false;
         session.tabs().append(url);
     }
@@ -99,7 +101,7 @@ bool FileStore::load(BrowserSession& session) const {
     if (!(in >> token >> backCount) || token != "BACK") return false;
     session.backStack().clear();
     for (int i = 0; i < backCount; ++i) {
-        std::string url;
+        string url;
         if (!(in >> token >> url) || token != "URL") return false;
         session.backStack().push(url);
     }
@@ -108,7 +110,7 @@ bool FileStore::load(BrowserSession& session) const {
     if (!(in >> token >> forwardCount) || token != "FORWARD") return false;
     session.forwardStack().clear();
     for (int i = 0; i < forwardCount; ++i) {
-        std::string url;
+        string url;
         if (!(in >> token >> url) || token != "URL") return false;
         session.forwardStack().push(url);
     }
@@ -118,7 +120,7 @@ bool FileStore::load(BrowserSession& session) const {
     session.history().clear();
     for (int i = 0; i < visitCount; ++i) {
         long long time = 0;
-        std::string url;
+        string url;
         if (!(in >> token >> time >> url) || token != "VISIT") return false;
         session.history().importVisit(time, url);
     }
@@ -135,12 +137,12 @@ bool FileStore::load(BrowserSession& session) const {
     (void)savedCapacity;
     session.cache().clear();
     for (int i = 0; i < cacheCount && i < session.cache().capacity(); ++i) {
-        std::string url;
+        string url;
         int frequency = 0;
         long long lastUsed = 0;
-        std::string content;
+        string content;
         if (!(in >> token >> url >> frequency >> lastUsed) || token != "CACHEENTRY") return false;
-        std::getline(in, content);
+        getline(in, content);
         session.cache().restoreEntry(url, trimLeft(content), frequency, lastUsed);
     }
     session.cache().restoreStats(hits, misses, evictions);
@@ -150,13 +152,13 @@ bool FileStore::load(BrowserSession& session) const {
     if (!(in >> token >> pageCount >> linkCount) || token != "GRAPH") return false;
     session.graph().clear();
     for (int i = 0; i < pageCount; ++i) {
-        std::string url;
+        string url;
         if (!(in >> token >> url) || token != "NODE") return false;
         session.graph().addPage(url);
     }
     for (int i = 0; i < linkCount; ++i) {
-        std::string from;
-        std::string to;
+        string from;
+        string to;
         if (!(in >> token >> from >> to) || token != "EDGE") return false;
         session.graph().addLink(from, to);
     }

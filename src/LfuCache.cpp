@@ -1,5 +1,7 @@
 #include "LfuCache.hpp"
 
+using namespace std;
+
 namespace browser {
 
 bool LfuCache::HeapItem::operator<(const HeapItem& other) const {
@@ -15,7 +17,7 @@ LfuCache::LfuCache(int capacity)
 
 LfuCache::~LfuCache() {}
 
-LfuCache::HeapItem LfuCache::makeItem(const std::string& url, const Entry& entry) const {
+LfuCache::HeapItem LfuCache::makeItem(const string& url, const Entry& entry) const {
     HeapItem item;
     item.frequency = entry.frequency;
     item.lastUsed = entry.lastUsed;
@@ -23,7 +25,7 @@ LfuCache::HeapItem LfuCache::makeItem(const std::string& url, const Entry& entry
     return item;
 }
 
-bool LfuCache::get(const std::string& url, std::string& content) {
+bool LfuCache::get(const string& url, string& content) {
     Entry entry;
     if (!table_.find(url, entry)) {
         ++misses_;
@@ -40,7 +42,7 @@ bool LfuCache::get(const std::string& url, std::string& content) {
     return true;
 }
 
-void LfuCache::put(const std::string& url, const std::string& content) {
+void LfuCache::put(const string& url, const string& content) {
     Entry entry;
     if (table_.find(url, entry)) {
         entry.content = content;
@@ -79,7 +81,7 @@ void LfuCache::evictOne() {
 
 void LfuCache::rebuildHeap() {
     heap_.clear();
-    table_.forEach([this](const std::string& url, const Entry& entry) {
+    table_.forEach([this](const string& url, const Entry& entry) {
         heap_.push(makeItem(url, entry));
     });
 }
@@ -88,7 +90,7 @@ void LfuCache::rebuildHeapIfNeeded() {
     if (heap_.size() > 4 * capacity_ + 32) rebuildHeap();
 }
 
-bool LfuCache::contains(const std::string& url) const {
+bool LfuCache::contains(const string& url) const {
     return table_.contains(url);
 }
 
@@ -117,7 +119,7 @@ LfuCache::CacheInfo* LfuCache::snapshot(int& countOut) const {
 
     CacheInfo* out = new CacheInfo[countOut];
     int index = 0;
-    table_.forEach([&out, &index](const std::string& url, const Entry& entry) {
+    table_.forEach([&out, &index](const string& url, const Entry& entry) {
         out[index].url = url;
         out[index].content = entry.content;
         out[index].frequency = entry.frequency;
@@ -127,7 +129,7 @@ LfuCache::CacheInfo* LfuCache::snapshot(int& countOut) const {
     return out;
 }
 
-void LfuCache::restoreEntry(const std::string& url, const std::string& content,
+void LfuCache::restoreEntry(const string& url, const string& content,
                             int frequency, long long lastUsed) {
     Entry entry;
     entry.content = content;

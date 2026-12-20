@@ -1,5 +1,7 @@
 #include "AVLTree.hpp"
 
+using namespace std;
+
 namespace browser {
 
 AVLTree::AVLTree() : root_(nullptr), count_(0) {}
@@ -50,7 +52,7 @@ AVLTree::Node* AVLTree::rebalance(Node* node) {
 }
 
 AVLTree::Node* AVLTree::insertNode(Node* node, long long time,
-                                  const std::string& url, bool& inserted) {
+                                  const string& url, bool& inserted) {
     if (node == nullptr) {
         inserted = true;
         return new Node{{time, url}, 1, nullptr, nullptr};
@@ -73,7 +75,7 @@ AVLTree::Node* AVLTree::minNode(Node* node) {
 }
 
 AVLTree::Node* AVLTree::removeNode(Node* node, long long time,
-                                  std::string& removedUrl, bool& removed) {
+                                  string& removedUrl, bool& removed) {
     if (node == nullptr) {
         removed = false;
         return nullptr;
@@ -93,7 +95,7 @@ AVLTree::Node* AVLTree::removeNode(Node* node, long long time,
         }
         Node* successor = minNode(node->right);
         node->visit = successor->visit;
-        std::string ignoredUrl;
+        string ignoredUrl;
         bool ignoredFlag = false;
         node->right = removeNode(node->right, successor->visit.time, ignoredUrl, ignoredFlag);
     }
@@ -115,14 +117,14 @@ void AVLTree::fill(Node* node, Visit* out, int capacity, int& next) {
     fill(node->right, out, capacity, next);
 }
 
-bool AVLTree::insert(long long time, const std::string& url) {
+bool AVLTree::insert(long long time, const string& url) {
     bool inserted = false;
     root_ = insertNode(root_, time, url, inserted);
     if (inserted) ++count_;
     return inserted;
 }
 
-bool AVLTree::remove(long long time, std::string& removedUrl) {
+bool AVLTree::remove(long long time, string& removedUrl) {
     bool removed = false;
     root_ = removeNode(root_, time, removedUrl, removed);
     if (removed) --count_;
