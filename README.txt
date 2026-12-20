@@ -2,15 +2,14 @@ CS 216L Data Structures Lab - Semester Project
 Project P18: Web Browser History and Cache Simulator
 
 Group members:
-  Abdulhanan    - LFU cache and min-heap; optional GUI frontend (separate from console build)
+  Abdulhanan    - LFU cache and min-heap
   Aitzaz        - hash table, AVL tree, history store
   Abdullah      - page link graph, queue, BFS crawler
   Haroon        - navigation stacks, circular tab list, session wiring
   Rabia         - menu CLI, file persistence, dataset generator
 
 Files by member:
-  Abdulhanan: include/MinHeap.hpp, include/LfuCache.hpp, src/LfuCache.cpp,
-              gui/gui_main.cpp, gui/build.sh
+  Abdulhanan: include/MinHeap.hpp, include/LfuCache.hpp, src/LfuCache.cpp
   Aitzaz:     include/HashTable.hpp, include/AVLTree.hpp, src/AVLTree.cpp,
               include/HistoryStore.hpp, src/HistoryStore.cpp
   Abdullah:   include/Queue.hpp, include/Graph.hpp, src/Graph.cpp
@@ -28,10 +27,6 @@ Compile and run:
 Dataset generator (writes data/dataset.txt with 1500 records):
   g++ -std=c++17 data/generate.cpp -o build/generate
   ./build/generate
-
-Optional raylib GUI (separate from the graded console build, needs raylib):
-  ./gui/build.sh
-  ./build/browser-gui
 
 Run steps:
   1. Start the program with ./build/browser 5
