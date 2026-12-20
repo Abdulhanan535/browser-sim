@@ -6,11 +6,13 @@
 #include "BrowserSession.hpp"
 #include "FileStore.hpp"
 
+using namespace std;
+
 namespace browser {
 
 class Cli {
 public:
-    Cli(int cacheCapacity, const std::string& statePath);
+    Cli(int cacheCapacity, const string& statePath);
     ~Cli();
 
     Cli(const Cli&) = delete;
@@ -20,17 +22,17 @@ public:
 
 private:
     void printMenu() const;
-    void printStatus(std::ostream& out) const;
-    void printGuide(std::ostream& out) const;
+    void printStatus(ostream& out) const;
+    void printGuide(ostream& out) const;
     void runGuidedDemo();
-    void listTabs(std::ostream& out) const;
-    void showHistory(std::ostream& out) const;
-    void showCache(std::ostream& out) const;
-    void handleOpen(std::ostream& out);
-    void handleRangeDelete(std::ostream& out);
-    void handleAddLink(std::ostream& out);
-    void handleCrawl(std::ostream& out);
-    int loadDataset(const std::string& path, std::ostream& out);
+    void listTabs(ostream& out) const;
+    void showHistory(ostream& out) const;
+    void showCache(ostream& out) const;
+    void handleOpen(ostream& out);
+    void handleRangeDelete(ostream& out);
+    void handleAddLink(ostream& out);
+    void handleCrawl(ostream& out);
+    int loadDataset(const string& path, ostream& out);
 
     BrowserSession session_;
     FileStore store_;

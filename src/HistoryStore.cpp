@@ -2,14 +2,16 @@
 
 #include <ctime>
 
+using namespace std;
+
 namespace browser {
 
 HistoryStore::HistoryStore() : tree_(), urlIndex_(101), lastTime_(0) {}
 
 HistoryStore::~HistoryStore() {}
 
-long long HistoryStore::recordVisit(const std::string& url) {
-    long long now = (long long)std::time(nullptr);
+long long HistoryStore::recordVisit(const string& url) {
+    long long now = (long long)time(nullptr);
     if (now <= lastTime_) now = lastTime_ + 1;
     lastTime_ = now;
     tree_.insert(now, url);
@@ -17,7 +19,7 @@ long long HistoryStore::recordVisit(const std::string& url) {
     return now;
 }
 
-bool HistoryStore::importVisit(long long time, const std::string& url) {
+bool HistoryStore::importVisit(long long time, const string& url) {
     if (time <= 0) return false;
     if (!tree_.insert(time, url)) return false;
     if (time > lastTime_) lastTime_ = time;
@@ -29,7 +31,7 @@ bool HistoryStore::importVisit(long long time, const std::string& url) {
     return true;
 }
 
-bool HistoryStore::searchByUrl(const std::string& url, long long& visitTime) const {
+bool HistoryStore::searchByUrl(const string& url, long long& visitTime) const {
     if (!urlIndex_.find(url, visitTime)) return false;
     return tree_.find(visitTime) != nullptr;
 }
@@ -41,7 +43,7 @@ int HistoryStore::deleteRange(long long fromTime, long long toTime) {
     while (true) {
         long long key = tree_.firstAtOrAfter(fromTime);
         if (key == -1 || key > toTime) break;
-        std::string url;
+        string url;
         if (!tree_.remove(key, url)) break;
         ++removed;
     }

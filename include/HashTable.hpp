@@ -2,6 +2,8 @@
 
 #include <string>
 
+using namespace std;
+
 namespace browser {
 
 template <typename Value>
@@ -13,10 +15,10 @@ public:
     HashTable(const HashTable&) = delete;
     HashTable& operator=(const HashTable&) = delete;
 
-    void insert(const std::string& key, const Value& value);
-    bool find(const std::string& key, Value& out) const;
-    bool contains(const std::string& key) const;
-    bool remove(const std::string& key);
+    void insert(const string& key, const Value& value);
+    bool find(const string& key, Value& out) const;
+    bool contains(const string& key) const;
+    bool remove(const string& key);
     void clear();
     int size() const { return count_; }
 
@@ -33,16 +35,16 @@ public:
 
 private:
     struct Node {
-        std::string key;
+        string key;
         Value value;
         Node* next;
     };
 
-    int bucketIndex(const std::string& key) const;
-    void insertExisting(const std::string& key, const Value& value);
+    int bucketIndex(const string& key) const;
+    void insertExisting(const string& key, const Value& value);
     void rehash(int newBucketCount);
     void destroy();
-    static unsigned long hashOf(const std::string& key);
+    static unsigned long hashOf(const string& key);
 
     int bucketCount_;
     int count_;
@@ -50,7 +52,7 @@ private:
 };
 
 template <typename Value>
-unsigned long HashTable<Value>::hashOf(const std::string& key) {
+unsigned long HashTable<Value>::hashOf(const string& key) {
     unsigned long hash = 5381;
     for (int i = 0; i < (int)key.size(); ++i) {
         hash = hash * 33 + (unsigned char)key[i];
@@ -71,12 +73,12 @@ HashTable<Value>::~HashTable() {
 }
 
 template <typename Value>
-int HashTable<Value>::bucketIndex(const std::string& key) const {
+int HashTable<Value>::bucketIndex(const string& key) const {
     return (int)(hashOf(key) % (unsigned long)bucketCount_);
 }
 
 template <typename Value>
-void HashTable<Value>::insertExisting(const std::string& key, const Value& value) {
+void HashTable<Value>::insertExisting(const string& key, const Value& value) {
     int b = bucketIndex(key);
     Node* node = buckets_[b];
     while (node != nullptr) {
@@ -114,13 +116,13 @@ void HashTable<Value>::rehash(int newBucketCount) {
 }
 
 template <typename Value>
-void HashTable<Value>::insert(const std::string& key, const Value& value) {
+void HashTable<Value>::insert(const string& key, const Value& value) {
     if (count_ + 1 > bucketCount_ * 2) rehash(bucketCount_ * 2 + 1);
     insertExisting(key, value);
 }
 
 template <typename Value>
-bool HashTable<Value>::find(const std::string& key, Value& out) const {
+bool HashTable<Value>::find(const string& key, Value& out) const {
     int b = bucketIndex(key);
     Node* node = buckets_[b];
     while (node != nullptr) {
@@ -134,7 +136,7 @@ bool HashTable<Value>::find(const std::string& key, Value& out) const {
 }
 
 template <typename Value>
-bool HashTable<Value>::contains(const std::string& key) const {
+bool HashTable<Value>::contains(const string& key) const {
     int b = bucketIndex(key);
     Node* node = buckets_[b];
     while (node != nullptr) {
@@ -145,7 +147,7 @@ bool HashTable<Value>::contains(const std::string& key) const {
 }
 
 template <typename Value>
-bool HashTable<Value>::remove(const std::string& key) {
+bool HashTable<Value>::remove(const string& key) {
     int b = bucketIndex(key);
     Node* node = buckets_[b];
     Node* previous = nullptr;

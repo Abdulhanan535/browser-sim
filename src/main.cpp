@@ -3,9 +3,11 @@
 
 #include "Cli.hpp"
 
+using namespace std;
+
 namespace {
 
-bool parseCapacity(const std::string& text, int& capacity) {
+bool parseCapacity(const string& text, int& capacity) {
     if (text.empty()) return false;
     long long value = 0;
     for (int i = 0; i < (int)text.size(); ++i) {
@@ -25,7 +27,7 @@ bool parseCapacity(const std::string& text, int& capacity) {
 int main(int argc, char** argv) {
     int cacheCapacity = 5;
     if (argc > 1 && !parseCapacity(argv[1], cacheCapacity)) {
-        std::cerr << "usage: browser [cache-capacity]\n";
+        cerr << "usage: browser [cache-capacity]\n";
         return 1;
     }
 

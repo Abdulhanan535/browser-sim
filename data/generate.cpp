@@ -2,10 +2,12 @@
 #include <iostream>
 #include <string>
 
+using namespace std;
+
 namespace {
 
-std::string pageUrl(int index) {
-    return "https://site" + std::to_string(index % 25) + ".example.com/page" + std::to_string(index);
+string pageUrl(int index) {
+    return "https://site" + to_string(index % 25) + ".example.com/page" + to_string(index);
 }
 
 }  // namespace
@@ -16,9 +18,9 @@ int main() {
     const int linkTotal = 300;
     const long long baseTime = 1766000000LL;
 
-    std::ofstream out("data/dataset.txt");
+    ofstream out("data/dataset.txt");
     if (!out.is_open()) {
-        std::cerr << "cannot open data/dataset.txt\n";
+        cerr << "cannot open data/dataset.txt\n";
         return 1;
     }
 
@@ -33,6 +35,6 @@ int main() {
     }
 
     out.close();
-    std::cout << "wrote " << (visitTotal + linkTotal) << " records to data/dataset.txt\n";
+    cout << "wrote " << (visitTotal + linkTotal) << " records to data/dataset.txt\n";
     return 0;
 }

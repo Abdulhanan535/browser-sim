@@ -5,6 +5,8 @@
 #include "AVLTree.hpp"
 #include "HashTable.hpp"
 
+using namespace std;
+
 namespace browser {
 
 // Visits in an AVL tree ordered by time, plus a hash table from url to the
@@ -17,9 +19,9 @@ public:
     HistoryStore(const HistoryStore&) = delete;
     HistoryStore& operator=(const HistoryStore&) = delete;
 
-    long long recordVisit(const std::string& url);
-    bool importVisit(long long time, const std::string& url);
-    bool searchByUrl(const std::string& url, long long& visitTime) const;
+    long long recordVisit(const string& url);
+    bool importVisit(long long time, const string& url);
+    bool searchByUrl(const string& url, long long& visitTime) const;
     int deleteRange(long long fromTime, long long toTime);
     AVLTree::Visit* snapshot(int& countOut) const;
     void clear();

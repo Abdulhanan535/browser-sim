@@ -5,6 +5,8 @@
 #include "HashTable.hpp"
 #include "MinHeap.hpp"
 
+using namespace std;
+
 namespace browser {
 
 // Fixed size Least Frequently Used page cache. Lookup is O(1) through the
@@ -17,9 +19,9 @@ public:
     LfuCache(const LfuCache&) = delete;
     LfuCache& operator=(const LfuCache&) = delete;
 
-    bool get(const std::string& url, std::string& content);
-    void put(const std::string& url, const std::string& content);
-    bool contains(const std::string& url) const;
+    bool get(const string& url, string& content);
+    void put(const string& url, const string& content);
+    bool contains(const string& url) const;
     void clear();
     void resetStats();
 
@@ -30,20 +32,20 @@ public:
     int evictions() const { return evictions_; }
 
     struct CacheInfo {
-        std::string url;
-        std::string content;
+        string url;
+        string content;
         int frequency;
         long long lastUsed;
     };
 
     CacheInfo* snapshot(int& countOut) const;
-    void restoreEntry(const std::string& url, const std::string& content,
+    void restoreEntry(const string& url, const string& content,
                       int frequency, long long lastUsed);
     void restoreStats(int hits, int misses, int evictions);
 
 private:
     struct Entry {
-        std::string content;
+        string content;
         int frequency;
         long long lastUsed;
     };
@@ -51,14 +53,14 @@ private:
     struct HeapItem {
         int frequency;
         long long lastUsed;
-        std::string url;
+        string url;
         bool operator<(const HeapItem& other) const;
     };
 
     void evictOne();
     void rebuildHeap();
     void rebuildHeapIfNeeded();
-    HeapItem makeItem(const std::string& url, const Entry& entry) const;
+    HeapItem makeItem(const string& url, const Entry& entry) const;
 
     int capacity_;
     int size_;

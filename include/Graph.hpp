@@ -5,14 +5,16 @@
 
 #include "HashTable.hpp"
 
+using namespace std;
+
 namespace browser {
 
 // Directed page link graph. Vertices are pages, edges are links.
 class Graph {
 public:
     struct EdgeRecord {
-        std::string from;
-        std::string to;
+        string from;
+        string to;
     };
 
     Graph();
@@ -21,19 +23,19 @@ public:
     Graph(const Graph&) = delete;
     Graph& operator=(const Graph&) = delete;
 
-    bool addPage(const std::string& url);
-    bool addLink(const std::string& from, const std::string& to);
-    bool hasPage(const std::string& url) const;
+    bool addPage(const string& url);
+    bool addLink(const string& from, const string& to);
+    bool hasPage(const string& url) const;
 
-    int crawlBfs(const std::string& startUrl, int maxDepth, std::ostream& out) const;
-    void printByIncoming(std::ostream& out) const;
+    int crawlBfs(const string& startUrl, int maxDepth, ostream& out) const;
+    void printByIncoming(ostream& out) const;
 
-    std::string* listPages(int& countOut) const;
+    string* listPages(int& countOut) const;
     EdgeRecord* listLinks(int& countOut) const;
 
     int pageCount() const { return pageCount_; }
     int linkCount() const { return linkCount_; }
-    int incomingLinks(const std::string& url) const;
+    int incomingLinks(const string& url) const;
     void clear();
 
 private:
@@ -42,12 +44,12 @@ private:
         Edge* next;
     };
     struct Vertex {
-        std::string url;
+        string url;
         Edge* edges;
         int inDegree;
     };
 
-    int indexOf(const std::string& url) const;
+    int indexOf(const string& url) const;
     void growVertices();
     void clearEdges();
 

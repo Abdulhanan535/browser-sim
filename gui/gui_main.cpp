@@ -7,6 +7,8 @@
 #include "BrowserSession.hpp"
 #include "FileStore.hpp"
 
+using namespace std;
+
 namespace {
 
 const Color COL_BG = {235, 238, 244, 255};
@@ -43,7 +45,7 @@ void uiText(const char* text, float x, float y, float size, Color color, bool bo
 }
 
 bool fileExists(const char* path) {
-    std::ifstream in(path);
+    ifstream in(path);
     return in.good();
 }
 
@@ -72,28 +74,28 @@ void loadFonts() {
 }
 
 struct Field {
-    std::string value;
+    string value;
 };
 
-class CaptureBuffer : public std::streambuf {
+class CaptureBuffer : public streambuf {
 public:
-    std::string text;
+    string text;
 protected:
     int overflow(int ch) override {
         if (ch != -1) text.push_back((char)ch);
         return ch;
     }
-    std::streamsize xsputn(const char* data, std::streamsize count) override {
+    streamsize xsputn(const char* data, streamsize count) override {
         text.append(data, (size_t)count);
         return count;
     }
 };
 
-class CaptureStream : public std::ostream {
+class CaptureStream : public ostream {
 public:
     CaptureBuffer buffer;
-    CaptureStream() : std::ostream(&buffer) {}
-    std::string str() const { return buffer.text; }
+    CaptureStream() : ostream(&buffer) {}
+    string str() const { return buffer.text; }
 };
 
 enum InspectorView { DATA_HISTORY, DATA_CACHE, DATA_GRAPH };
@@ -103,13 +105,13 @@ browser::FileStore store("data/state.txt");
 
 bool inspectorOpen = false;
 int inspectorView = DATA_HISTORY;
-std::string statusMessage = "Ready.";
+string statusMessage = "Ready.";
 bool statusError = false;
-std::string pageText = "This simulated page is ready. Type a URL above and press Enter.";
-std::string pageBadge = "READY";
+string pageText = "This simulated page is ready. Type a URL above and press Enter.";
+string pageBadge = "READY";
 Color pageBadgeColor = COL_ACCENT;
-std::string searchResult;
-std::string graphOutput;
+string searchResult;
+string graphOutput;
 int historyScroll = 0;
 int graphScroll = 0;
 
@@ -117,7 +119,7 @@ Field urlField, searchField, fromField, toField;
 Field linkFromField, linkToField, crawlStartField, crawlDepthField;
 Field* focusedField = nullptr;
 
-std::string* tabSnapshot = nullptr;
+string* tabSnapshot = nullptr;
 int tabSnapshotCount = 0;
 int activeTabIndex = 0;
 browser::AVLTree::Visit* visitSnapshot = nullptr;
@@ -129,7 +131,7 @@ bool isSpace(char ch) {
     return ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n';
 }
 
-std::string trim(const std::string& text) {
+string trim(const string& text) {
     int begin = 0;
     int end = (int)text.size();
     while (begin < end && isSpace(text[begin])) ++begin;
@@ -137,7 +139,7 @@ std::string trim(const std::string& text) {
     return text.substr(begin, end - begin);
 }
 
-bool validUrlToken(const std::string& url) {
+bool validUrlToken(const string& url) {
     if (url.empty()) return false;
     for (int i = 0; i < (int)url.size(); ++i) {
         if (isSpace(url[i])) return false;
@@ -145,8 +147,8 @@ bool validUrlToken(const std::string& url) {
     return true;
 }
 
-bool parseLongLong(const std::string& text, long long& value) {
-    std::string clean = trim(text);
+bool parseLongLong(const string& text, long long& value) {
+    string clean = trim(text);
     if (clean.empty()) return false;
     int index = 0;
     bool negative = false;
@@ -167,7 +169,7 @@ bool parseLongLong(const std::string& text, long long& value) {
     return true;
 }
 
-std::string hostOf(const std::string& url) {
+string hostOf(const string& url) {
     int start = 0;
     int scheme = (int)url.find("://");
     if (scheme >= 0) start = scheme + 3;
@@ -177,7 +179,7 @@ std::string hostOf(const std::string& url) {
     return url.substr(start, end - start);
 }
 
-void setStatus(const std::string& message, bool error = false) {
+void setStatus(const string& message, bool error = false) {
     statusMessage = message;
     statusError = error;
 }
@@ -195,7 +197,7 @@ void refreshSnapshots() {
     clearSnapshots();
     tabSnapshotCount = session.tabCount();
     if (tabSnapshotCount > 0) {
-        tabSnapshot = new std::string[tabSnapshotCount];
+        tabSnapshot = new string[tabSnapshotCount];
         tabSnapshotCount = session.tabs().fillArray(tabSnapshot, tabSnapshotCount);
         activeTabIndex = session.tabs().cursorIndex();
     } else {
@@ -289,7 +291,7 @@ void drawScrollbar(Rectangle area, int scroll, int total, int visible) {
     DrawRectangleRounded({area.x + area.width - 6, thumbY, 4, thumbHeight}, 0.5f, 4, COL_ACCENT);
 }
 
-int countLines(const std::string& text) {
+int countLines(const string& text) {
     if (text.empty()) return 0;
     int lines = 1;
     for (int i = 0; i < (int)text.size(); ++i) {
@@ -298,7 +300,7 @@ int countLines(const std::string& text) {
     return lines;
 }
 
-void drawOutputLines(const std::string& text, Rectangle area, int scroll) {
+void drawOutputLines(const string& text, Rectangle area, int scroll) {
     int lineHeight = 20;
     int visible = (int)area.height / lineHeight;
     BeginScissorMode((int)area.x, (int)area.y, (int)area.width, (int)area.height);
@@ -318,7 +320,7 @@ void drawOutputLines(const std::string& text, Rectangle area, int scroll) {
     EndScissorMode();
 }
 
-void showPage(const std::string& page, bool hit) {
+void showPage(const string& page, bool hit) {
     pageText = page;
     pageBadge = hit ? "CACHE HIT" : "CACHE MISS";
     pageBadgeColor = hit ? COL_GREEN : COL_YELLOW;
@@ -333,35 +335,35 @@ void showTabPage() {
 }
 
 void loadDataset() {
-    std::ifstream in("data/dataset.txt");
+    ifstream in("data/dataset.txt");
     if (!in.is_open()) {
         setStatus("Could not open data/dataset.txt", true);
         return;
     }
     int records = 0;
-    std::string type;
+    string type;
     while (in >> type) {
         if (type == "VISIT") {
             long long time = 0;
-            std::string url;
+            string url;
             if (!(in >> time >> url)) break;
             session.history().importVisit(time, url);
             session.graph().addPage(url);
             ++records;
         } else if (type == "LINK") {
-            std::string from, to;
+            string from, to;
             if (!(in >> from >> to)) break;
             session.graph().addPage(from);
             session.graph().addPage(to);
             session.graph().addLink(from, to);
             ++records;
         } else {
-            std::string remainder;
-            std::getline(in, remainder);
+            string remainder;
+            getline(in, remainder);
         }
     }
     refreshSnapshots();
-    setStatus("Dataset loaded: " + std::to_string(records) + " records");
+    setStatus("Dataset loaded: " + to_string(records) + " records");
 }
 
 void openUrl() {
@@ -369,19 +371,19 @@ void openUrl() {
         setStatus("Invalid URL, enter a value without spaces.", true);
         return;
     }
-    std::string page;
+    string page;
     bool hit = false;
     if (!session.openUrl(urlField.value, page, hit)) {
         setStatus("Could not open URL.", true);
         return;
     }
     showPage(page, hit);
-    setStatus(std::string(hit ? "[cache hit] " : "[cache miss] ") + urlField.value);
+    setStatus(string(hit ? "[cache hit] " : "[cache miss] ") + urlField.value);
     refreshSnapshots();
 }
 
 void navigate(bool forward) {
-    std::string page;
+    string page;
     bool hit = false;
     bool moved = forward ? session.forward(page, hit) : session.back(page, hit);
     if (!moved) {
@@ -390,17 +392,17 @@ void navigate(bool forward) {
     }
     urlField.value = session.activeUrl();
     showPage(page, hit);
-    setStatus(std::string(forward ? "Went forward to " : "Went back to ") + session.activeUrl());
+    setStatus(string(forward ? "Went forward to " : "Went back to ") + session.activeUrl());
     refreshSnapshots();
 }
 
 void openNewTab(bool blank) {
-    std::string url = blank ? "" : urlField.value;
+    string url = blank ? "" : urlField.value;
     if (!url.empty() && !validUrlToken(url)) {
         setStatus("Invalid URL.", true);
         return;
     }
-    std::string page;
+    string page;
     bool hit = false;
     session.newTab(url, page, hit);
     if (url.empty()) {
@@ -434,7 +436,7 @@ void selectTab(int index) {
 void searchHistory() {
     long long time = 0;
     if (session.history().searchByUrl(trim(searchField.value), time)) {
-        searchResult = "Latest visit: " + std::to_string(time);
+        searchResult = "Latest visit: " + to_string(time);
         setStatus("Found in hash table.");
     } else {
         searchResult = "URL not found in history.";
@@ -451,12 +453,12 @@ void deleteRange() {
     int removed = session.history().deleteRange(from, to);
     historyScroll = 0;
     refreshSnapshots();
-    setStatus("Removed " + std::to_string(removed) + " history visits.");
+    setStatus("Removed " + to_string(removed) + " history visits.");
 }
 
 void addLink() {
-    std::string from = trim(linkFromField.value);
-    std::string to = trim(linkToField.value);
+    string from = trim(linkFromField.value);
+    string to = trim(linkToField.value);
     if (!validUrlToken(from) || !validUrlToken(to)) {
         setStatus("Invalid page URL.", true);
         return;
@@ -467,7 +469,7 @@ void addLink() {
 }
 
 void crawlGraph() {
-    std::string start = trim(crawlStartField.value);
+    string start = trim(crawlStartField.value);
     long long depth = 0;
     if (!validUrlToken(start) || !parseLongLong(crawlDepthField.value, depth) ||
         depth < 0 || depth > 50) {
@@ -482,7 +484,7 @@ void crawlGraph() {
     int visited = session.graph().crawlBfs(start, (int)depth, out);
     graphOutput = out.str();
     graphScroll = 0;
-    setStatus("BFS visited " + std::to_string(visited) + " pages.");
+    setStatus("BFS visited " + to_string(visited) + " pages.");
 }
 
 void rankPages() {
@@ -591,8 +593,8 @@ void drawToolbar() {
 }
 
 void drawHistoryPanel(Rectangle area) {
-    uiText(("AVL tree: " + std::to_string(session.history().size()) +
-            " visits, height " + std::to_string(session.history().height())).c_str(),
+    uiText(("AVL tree: " + to_string(session.history().size()) +
+            " visits, height " + to_string(session.history().height())).c_str(),
            area.x, area.y + 6, 15, COL_MUTED);
     drawField(searchField, {area.x, area.y + 30, 300, 32}, "Search URL");
     if (drawButton({area.x + 308, area.y + 30, 138, 32}, "Search", true)) searchHistory();
@@ -618,7 +620,7 @@ void drawHistoryPanel(Rectangle area) {
         if (index < 0) break;
         int y = (int)listArea.y + row * rowHeight;
         if (row % 2 == 0) DrawRectangle((int)listArea.x, y - 2, (int)listArea.width - 8, rowHeight - 1, COL_PAGE_ALT);
-        uiText(std::to_string(visitSnapshot[index].time).c_str(), listArea.x + 6, (float)y, 14, COL_YELLOW);
+        uiText(to_string(visitSnapshot[index].time).c_str(), listArea.x + 6, (float)y, 14, COL_YELLOW);
         BeginScissorMode((int)listArea.x + 130, y - 1, (int)listArea.width - 144, rowHeight);
         uiText(visitSnapshot[index].url.c_str(), listArea.x + 132, (float)y, 14, COL_TEXT);
         EndScissorMode();
@@ -628,11 +630,11 @@ void drawHistoryPanel(Rectangle area) {
 }
 
 void drawCachePanel(Rectangle area) {
-    std::string stats = "Cached " + std::to_string(session.cache().size()) + "/" +
-                        std::to_string(session.cache().capacity()) +
-                        " | Hits " + std::to_string(session.cache().hits()) +
-                        " | Misses " + std::to_string(session.cache().misses()) +
-                        " | Evict " + std::to_string(session.cache().evictions());
+    string stats = "Cached " + to_string(session.cache().size()) + "/" +
+                        to_string(session.cache().capacity()) +
+                        " | Hits " + to_string(session.cache().hits()) +
+                        " | Misses " + to_string(session.cache().misses()) +
+                        " | Evict " + to_string(session.cache().evictions());
     uiText(stats.c_str(), area.x, area.y + 8, 15, COL_MUTED);
     if (drawButton({area.x + 326, area.y + 2, 120, 30}, "Clear cache")) {
         session.cache().clear();
@@ -651,12 +653,12 @@ void drawCachePanel(Rectangle area) {
     for (int i = 0; i < cacheSnapshotCount; ++i) {
         int y = (int)area.y + 76 + i * 66;
         DrawRectangleRounded({area.x + 8, (float)y, area.width - 16, 56}, 0.08f, 6, COL_PAGE_ALT);
-        std::string freq = "x" + std::to_string(cacheSnapshot[i].frequency);
+        string freq = "x" + to_string(cacheSnapshot[i].frequency);
         DrawRectangleRounded({area.x + 16, (float)(y + 13), 50, 28}, 0.3f, 6, COL_ACCENT);
         uiText(freq.c_str(), area.x + 26, (float)(y + 18), 15, COL_WHITE, true);
         BeginScissorMode((int)area.x + 76, y + 4, (int)area.width - 94, 48);
         uiText(cacheSnapshot[i].url.c_str(), area.x + 76, (float)(y + 8), 15, COL_TEXT, true);
-        std::string detail = "last used " + std::to_string(cacheSnapshot[i].lastUsed) +
+        string detail = "last used " + to_string(cacheSnapshot[i].lastUsed) +
                              " | " + cacheSnapshot[i].content;
         uiText(detail.c_str(), area.x + 76, (float)(y + 31), 13, COL_MUTED);
         EndScissorMode();
@@ -665,8 +667,8 @@ void drawCachePanel(Rectangle area) {
 }
 
 void drawGraphPanel(Rectangle area) {
-    std::string counts = "Pages " + std::to_string(session.graph().pageCount()) +
-                         "   Links " + std::to_string(session.graph().linkCount());
+    string counts = "Pages " + to_string(session.graph().pageCount()) +
+                         "   Links " + to_string(session.graph().linkCount());
     uiText(counts.c_str(), area.x, area.y + 8, 15, COL_MUTED);
     drawField(linkFromField, {area.x, area.y + 34, area.width, 32}, "From page URL");
     drawField(linkToField, {area.x, area.y + 74, 320, 32}, "To page URL");
@@ -769,8 +771,8 @@ void drawPageArea(Rectangle area) {
            left + 22, area.y + 328, 16, COL_MUTED);
     uiText("and the page body is served from the LFU page cache when available.",
            left + 22, area.y + 352, 16, COL_MUTED);
-    std::string stacks = "Back stack: " + std::to_string(session.backStack().size()) +
-                         "   Forward stack: " + std::to_string(session.forwardStack().size());
+    string stacks = "Back stack: " + to_string(session.backStack().size()) +
+                         "   Forward stack: " + to_string(session.forwardStack().size());
     uiText(stacks.c_str(), left + 22, area.y + 384, 14, COL_ACCENT);
 }
 
@@ -781,11 +783,11 @@ void drawStatusBar() {
     uiText(statusMessage.c_str(), 14, 698, 15, statusError ? COL_RED : COL_GREEN);
     EndScissorMode();
 
-    std::string stats = "Cache " + std::to_string(session.cache().size()) + "/" +
-                        std::to_string(session.cache().capacity()) +
-                        "   Hits " + std::to_string(session.cache().hits()) +
-                        "   Misses " + std::to_string(session.cache().misses()) +
-                        "   History " + std::to_string(session.history().size());
+    string stats = "Cache " + to_string(session.cache().size()) + "/" +
+                        to_string(session.cache().capacity()) +
+                        "   Hits " + to_string(session.cache().hits()) +
+                        "   Misses " + to_string(session.cache().misses()) +
+                        "   History " + to_string(session.history().size());
     uiText(stats.c_str(), 1266 - uiMeasure(stats.c_str(), 14), 699, 14, COL_MUTED);
 }
 
