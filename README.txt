@@ -51,4 +51,3 @@ Data structures used:
   - LFU cache (LfuCache) of fixed size
 
 GitHub repository: https://github.com/Abdulhanan535/browser-sim
-Demo video link: (add after recording)
